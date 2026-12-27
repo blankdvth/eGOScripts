@@ -182,6 +182,18 @@ function getSteamID_M(
     reject_existing: boolean = false,
 ): Promise<string> {
     return new Promise((resolve, reject) => {
+        // Pasted IDs can include invisible formatting or surrounding text.
+        // Only replace the search when it contains one unambiguous ID.
+        const ids = unparsed_id
+            .match(/\d+/g)
+            ?.filter((part) => part.length === 17);
+        if (
+            ids?.length === 1 &&
+            ids[0] !== unparsed_id &&
+            SteamIDConverter.isSteamID64(ids[0])
+        )
+            return resolve(ids[0]);
+
         if (SteamIDConverter.isSteamID64(unparsed_id))
             reject_existing ? reject("Already ID 64") : resolve(unparsed_id);
         else if (
